@@ -1,46 +1,57 @@
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 
 public class task4 {
+
     static class Temperature {
-        String city;
-        int value;
+        private final String city;
+        private final int value;
 
         Temperature(String city, int value) {
             this.city = city;
             this.value = value;
         }
 
-        int getTemperature() {
+        public int getTemperature() {
             return value;
         }
 
+        @Override
         public String toString() {
             return city + " " + value;
         }
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        int n = sc.nextInt();
-        List<Temperature> records = new ArrayList<>();
+        Scanner scanner = new Scanner(System.in);
+
+        int n = scanner.nextInt();
+        ArrayList<Temperature> records = new ArrayList<>();
 
         for (int i = 0; i < n; i++) {
-            records.add(new Temperature(sc.next(), sc.nextInt()));
+            String city = scanner.next();
+            int value = scanner.nextInt();
+            records.add(new Temperature(city, value));
         }
 
-        int maxTemp = Integer.MIN_VALUE;
-        for (Temperature t : records) {
-            if (t.getTemperature() > maxTemp) {
-                maxTemp = t.getTemperature();
+        if (records.isEmpty()) {
+            scanner.close();
+            return;
+        }
+
+        int maxTemp = records.get(0).getTemperature();
+        for (Temperature record : records) {
+            if (record.getTemperature() > maxTemp) {
+                maxTemp = record.getTemperature();
             }
         }
 
-        for (Temperature t : records) {
-            if (t.getTemperature() == maxTemp) {
-                System.out.println(t);
+        for (Temperature record : records) {
+            if (record.getTemperature() == maxTemp) {
+                System.out.println(record);
             }
         }
+
+        scanner.close();
     }
 }
