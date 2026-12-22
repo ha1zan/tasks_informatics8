@@ -1,14 +1,14 @@
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
 public class task7 {
+
     static class Student {
-        String name;
-        int mathScore;
-        int physicsScore;
-        int chemistryScore;
+        private final String name;
+        private final int mathScore;
+        private final int physicsScore;
+        private final int chemistryScore;
 
         Student(String name, int mathScore, int physicsScore, int chemistryScore) {
             this.name = name;
@@ -24,26 +24,32 @@ public class task7 {
         boolean hasPassed() {
             return mathScore >= 50 && physicsScore >= 50 && chemistryScore >= 50;
         }
+
+        String getName() {
+            return name;
+        }
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in).useLocale(Locale.US);
-        int n = sc.nextInt();
-        List<Student> students = new ArrayList<>();
+        Scanner scanner = new Scanner(System.in);
+
+        int n = scanner.nextInt();
+        ArrayList<Student> students = new ArrayList<>();
 
         for (int i = 0; i < n; i++) {
-            students.add(new Student(
-                    sc.next(),
-                    sc.nextInt(),
-                    sc.nextInt(),
-                    sc.nextInt()
-            ));
+            String name = scanner.next();
+            int math = scanner.nextInt();
+            int physics = scanner.nextInt();
+            int chemistry = scanner.nextInt();
+            students.add(new Student(name, math, physics, chemistry));
         }
 
-        for (Student s : students) {
-            if (s.hasPassed()) {
-                System.out.printf(Locale.US, "%s %.1f%n", s.name, s.average());
+        for (Student student : students) {
+            if (student.hasPassed()) {
+                System.out.printf(Locale.US, "%s %.1f%n", student.getName(), student.average());
             }
         }
+
+        scanner.close();
     }
 }
