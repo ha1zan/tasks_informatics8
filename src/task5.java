@@ -1,9 +1,11 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class task5 {
+
     static class BankAccount {
-        String accountNumber;
-        int balance;
+        private final String accountNumber;
+        private int balance;
 
         BankAccount(String accountNumber, int balance) {
             this.accountNumber = accountNumber;
@@ -21,27 +23,55 @@ public class task5 {
                 balance -= amount;
             }
         }
+
+        int getBalance() {
+            return balance;
+        }
+    }
+
+    static class Operation {
+        String type;
+        int amount;
+
+        Operation(String type, int amount) {
+            this.type = type;
+            this.amount = amount;
+        }
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        if (!sc.hasNextInt()) return;
+        Scanner scanner = new Scanner(System.in);
 
-        int initialBalance = sc.nextInt();
-        BankAccount account = new BankAccount("DEFAULT", initialBalance);
+        if (!scanner.hasNextInt()) {
+            scanner.close();
+            return;
+        }
 
-        while (sc.hasNext()) {
-            String op = sc.next();
-            if (!sc.hasNextInt()) break;
-            int amount = sc.nextInt();
+        int initialBalance = scanner.nextInt();
+        ArrayList<BankAccount> accounts = new ArrayList<>();
+        accounts.add(new BankAccount("ACC-1", initialBalance));
 
-            if (op.equalsIgnoreCase("deposit")) {
-                account.deposit(amount);
-            } else if (op.equalsIgnoreCase("withdraw")) {
-                account.withdraw(amount);
+        ArrayList<Operation> operations = new ArrayList<>();
+        while (scanner.hasNext()) {
+            String type = scanner.next();
+            if (!scanner.hasNextInt()) {
+                break;
+            }
+            int amount = scanner.nextInt();
+            operations.add(new Operation(type, amount));
+        }
+
+        BankAccount account = accounts.get(0);
+        for (Operation op : operations) {
+            if (op.type.equalsIgnoreCase("deposit")) {
+                account.deposit(op.amount);
+            } else if (op.type.equalsIgnoreCase("withdraw")) {
+                account.withdraw(op.amount);
             }
         }
 
-        System.out.println(account.balance);
+        System.out.println(account.getBalance());
+
+        scanner.close();
     }
 }
