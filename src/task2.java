@@ -1,9 +1,12 @@
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Scanner;
 
-public class task2 {
+public class Main {
+
     static class Point {
-        double x, y;
+        double x;
+        double y;
 
         Point(double x, double y) {
             this.x = x;
@@ -11,15 +14,25 @@ public class task2 {
         }
 
         double distance(Point p) {
-            return Math.hypot(this.x - p.x, this.y - p.y);
+            double dx = this.x - p.x;
+            double dy = this.y - p.y;
+            return Math.hypot(dx, dy); // то же самое, что Math.sqrt(dx * dx + dy * dy)
         }
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in).useLocale(Locale.US);
-        Point p1 = new Point(sc.nextDouble(), sc.nextDouble());
-        Point p2 = new Point(sc.nextDouble(), sc.nextDouble());
+        Scanner scanner = new Scanner(System.in);
+        ArrayList<Point> points = new ArrayList<>();
 
-        System.out.printf(Locale.US, "%.2f%n", p1.distance(p2));
+        for (int i = 0; i < 2; i++) {
+            double x = scanner.nextDouble();
+            double y = scanner.nextDouble();
+            points.add(new Point(x, y));
+        }
+
+        double dist = points.get(0).distance(points.get(1));
+        System.out.printf(Locale.US, "%.2f%n", dist);
+
+        scanner.close();
     }
 }
