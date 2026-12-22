@@ -1,4 +1,3 @@
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
@@ -7,12 +6,18 @@ import java.util.Collections;
 import java.util.Locale;
 
 public class task11 {
+
     static class Date implements Comparable<Date> {
         private int day;
         private int month;
         private int year;
 
         public Date(int day, int month, int year) {
+            if (!isValidDate(day, month, year)) {
+                throw new IllegalArgumentException(
+                        String.format("Invalid date: %02d.%02d.%04d", day, month, year)
+                );
+            }
             this.day = day;
             this.month = month;
             this.year = year;
@@ -22,8 +27,8 @@ public class task11 {
             return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
         }
 
-        public boolean isValidDate() {
-            if (year < 1 || month < 1 || month > 12 || day < 1) {
+        public static boolean isValidDate(int day, int month, int year) {
+            if (year < 1 || year > 9999 || month < 1 || month > 12) {
                 return false;
             }
             int[] daysInMonth = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
@@ -31,12 +36,16 @@ public class task11 {
             if (month == 2 && isLeapYear(year)) {
                 maxDay = 29;
             }
-            return day <= maxDay;
+            return day >= 1 && day <= maxDay;
+        }
+
+        public boolean isValidDate() {
+            return isValidDate(this.day, this.month, this.year);
         }
 
         public boolean updateDate(int d, int m, int y) {
-            Date candidate = new Date(d, m, y);
-            if (!candidate.isValidDate()) {
+            if (!isValidDate(d, m, y)) {
+                System.out.printf("Error: Cannot update to invalid date (%d/%d/%d).%n", d, m, y);
                 return false;
             }
             this.day = d;
@@ -46,31 +55,30 @@ public class task11 {
         }
 
         public String getDayOfWeek() {
-            if (!isValidDate()) {
-                throw new IllegalStateException("Invalid date");
-            }
-            DayOfWeek dow = LocalDate.of(year, month, day).getDayOfWeek();
-            return dow.getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            LocalDate date = LocalDate.of(year, month, day);
+            String name = date.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            return name.substring(0, 1).toUpperCase(Locale.ENGLISH) + name.substring(1).toLowerCase(Locale.ENGLISH);
         }
 
         public long calculateDifference(Date otherDate) {
-            if (!this.isValidDate() || !otherDate.isValidDate()) {
-                throw new IllegalArgumentException("Both dates must be valid");
+            if (otherDate == null) {
+                throw new IllegalArgumentException("Other date cannot be null");
             }
-            LocalDate d1 = LocalDate.of(this.year, this.month, this.day);
-            LocalDate d2 = LocalDate.of(otherDate.year, otherDate.month, otherDate.day);
-            return Math.abs(ChronoUnit.DAYS.between(d1, d2));
+            LocalDate first = LocalDate.of(this.year, this.month, this.day);
+            LocalDate second = LocalDate.of(otherDate.year, otherDate.month, otherDate.day);
+            return Math.abs(ChronoUnit.DAYS.between(first, second));
+        }
+
+        public String formatReadable() {
+            LocalDate date = LocalDate.of(year, month, day);
+            String monthName = date.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+            String formattedMonth = monthName.substring(0, 1).toUpperCase(Locale.ENGLISH)
+                    + monthName.substring(1).toLowerCase(Locale.ENGLISH);
+            return formattedMonth + " " + day + ", " + year;
         }
 
         public void printDate() {
-            if (!isValidDate()) {
-                System.out.println("Invalid Date (" + day + "/" + month + "/" + year + ")");
-                return;
-            }
-            String monthName = LocalDate.of(year, month, day)
-                    .getMonth()
-                    .getDisplayName(TextStyle.FULL, Locale.ENGLISH);
-            System.out.println(monthName + " " + day + ", " + year);
+            System.out.println(formatReadable());
         }
 
         @Override
@@ -86,48 +94,50 @@ public class task11 {
 
         @Override
         public String toString() {
-            return String.format("%04d-%02d-%02d", year, month, day);
+            return formatReadable();
         }
     }
 
     public static void main(String[] args) {
+        ArrayList<Date> dates = new ArrayList<>();
+
+        // 1. Создание валидных дат и проверка невалидных
         Date d1 = new Date(1, 1, 2023);
-        Date d2 = new Date(29, 2, 2024);
-        Date invalid = new Date(29, 2, 2023);
+        Date d2 = new Date(29, 2, 2024); // високосный год
+        Date d3 = new Date(15, 6, 2022);
+        Date d4 = new Date(10, 1, 2023);
 
-        System.out.println("d1 valid: " + d1.isValidDate());
-        System.out.println("d2 valid: " + d2.isValidDate());
-        System.out.println("invalid valid: " + invalid.isValidDate());
-
-        if (!invalid.updateDate(31, 4, 2023)) {
-            System.out.println("Error: Failed to update to invalid date April 31, 2023.");
-        }
-        if (invalid.updateDate(15, 5, 2023)) {
-            System.out.print("Updated date: ");
-            invalid.printDate();
-        }
-
-        System.out.println("Day of week for d1: " + d1.getDayOfWeek());
-        System.out.println("Day of week for d2: " + d2.getDayOfWeek());
+        dates.add(d1);
+        dates.add(d2);
+        dates.add(d3);
+        dates.add(d4);
 
         try {
-            System.out.println("Difference between d1 and d2: " + d1.calculateDifference(d2) + " days");
+            Date invalid = new Date(29, 2, 2023); // не високосный год
+            dates.add(invalid);
         } catch (IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.out.println("Caught invalid Date creation: " + e.getMessage());
         }
 
-        ArrayList<Date> dates = new ArrayList<>();
-        dates.add(new Date(10, 3, 2025));
-        dates.add(new Date(1, 1, 2023));
-        dates.add(new Date(29, 2, 2024));
-        dates.add(new Date(5, 3, 2025));
-        dates.add(new Date(20, 12, 2022));
+        // 2. Обновление даты (валидное и невалидное)
+        System.out.print("Before update: ");
+        d4.printDate();
+        d4.updateDate(31, 2, 2023); // ошибка
+        d4.updateDate(5, 1, 2023);  // ок
+        System.out.print("After update: ");
+        d4.printDate();
 
+        // 3. День недели
+        System.out.println(d1 + " -> " + d1.getDayOfWeek());
+        System.out.println(d2 + " -> " + d2.getDayOfWeek());
+
+        // 4. Разница в днях (с учётом високосных лет)
+        long diff = d1.calculateDifference(d2);
+        System.out.println("Difference between " + d1 + " and " + d2 + ": " + diff + " days");
+
+        // 5. Сортировка ArrayList<Date> через Collections.sort()
         Collections.sort(dates);
-
         System.out.println("Sorted dates:");
-        for (Date d : dates) {
-            d.printDate();
+        for (Date date : dates) {
+            System.out.println(" - " + date + " (" + date.getDayOfWeek() + ")");
         }
-    }
-}
