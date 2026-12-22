@@ -1,37 +1,53 @@
 import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import java.util.Scanner;
 
 public class task9 {
+
     static class Employee {
-        String name;
-        double salary;
+        private final String name;
+        private final double salary;
 
         Employee(String name, double salary) {
             this.name = name;
             this.salary = salary;
         }
+
+        public String getName() {
+            return name;
+        }
+
+        public double getSalary() {
+            return salary;
+        }
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in).useLocale(Locale.US);
-        int n = sc.nextInt();
-        List<Employee> employees = new ArrayList<>();
+        Scanner scanner = new Scanner(System.in);
 
-        double sum = 0;
+        int n = scanner.nextInt();
+        ArrayList<Employee> employees = new ArrayList<>();
+
+        double sum = 0.0;
         for (int i = 0; i < n; i++) {
-            String name = sc.next();
-            double salary = sc.nextDouble();
+            String name = scanner.next();
+            double salary = scanner.nextDouble();
             employees.add(new Employee(name, salary));
             sum += salary;
         }
 
-        double avg = n > 0 ? sum / n : 0;
-        for (Employee e : employees) {
-            if (e.salary > avg) {
-                System.out.println(e.name);
+        if (employees.isEmpty()) {
+            scanner.close();
+            return;
+        }
+
+        double average = sum / employees.size();
+
+        for (Employee employee : employees) {
+            if (employee.getSalary() > average) {
+                System.out.println(employee.getName());
             }
         }
+
+        scanner.close();
     }
 }
