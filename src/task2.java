@@ -2,7 +2,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Scanner;
 
-public class Main {
+public class task2 {
 
     static class Point {
         double x;
