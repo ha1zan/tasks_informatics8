@@ -1,13 +1,15 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class task8 {
+
     static class Fraction {
-        int numerator;
-        int denominator;
+        private final int numerator;
+        private final int denominator;
 
         Fraction(int numerator, int denominator) {
             if (denominator == 0) {
-                throw new IllegalArgumentException("Denominator cannot be zero.");
+                throw new IllegalArgumentException("Denominator cannot be zero");
             }
             if (denominator < 0) {
                 numerator = -numerator;
@@ -18,19 +20,19 @@ public class task8 {
             this.denominator = denominator / g;
         }
 
-        Fraction add(Fraction other) {
-            int num = this.numerator * other.denominator + other.numerator * this.denominator;
-            int den = this.denominator * other.denominator;
-            return new Fraction(num, den);
-        }
-
         private static int gcd(int a, int b) {
             while (b != 0) {
-                int t = a % b;
+                int temp = a % b;
                 a = b;
-                b = t;
+                b = temp;
             }
             return a == 0 ? 1 : a;
+        }
+
+        Fraction add(Fraction other) {
+            int newNum = this.numerator * other.denominator + other.numerator * this.denominator;
+            int newDen = this.denominator * other.denominator;
+            return new Fraction(newNum, newDen);
         }
 
         @Override
@@ -40,10 +42,18 @@ public class task8 {
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        Fraction f1 = new Fraction(sc.nextInt(), sc.nextInt());
-        Fraction f2 = new Fraction(sc.nextInt(), sc.nextInt());
+        Scanner scanner = new Scanner(System.in);
+        ArrayList<Fraction> fractions = new ArrayList<>();
 
-        System.out.println(f1.add(f2));
+        for (int i = 0; i < 2; i++) {
+            int num = scanner.nextInt();
+            int den = scanner.nextInt();
+            fractions.add(new Fraction(num, den));
+        }
+
+        Fraction sum = fractions.get(0).add(fractions.get(1));
+        System.out.println(sum);
+
+        scanner.close();
     }
 }
