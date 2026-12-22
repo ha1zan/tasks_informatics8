@@ -1,11 +1,11 @@
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
 public class task6 {
+
     static class Circle {
-        double radius;
+        private final double radius;
 
         Circle(double radius) {
             this.radius = radius;
@@ -21,16 +21,20 @@ public class task6 {
     }
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in).useLocale(Locale.US);
-        int n = sc.nextInt();
-        List<Circle> circles = new ArrayList<>();
+        Scanner scanner = new Scanner(System.in);
+
+        int n = scanner.nextInt();
+        ArrayList<Circle> circles = new ArrayList<>();
 
         for (int i = 0; i < n; i++) {
-            circles.add(new Circle(sc.nextDouble()));
+            double radius = scanner.nextDouble();
+            circles.add(new Circle(radius));
         }
 
-        for (Circle c : circles) {
-            System.out.printf(Locale.US, "%.2f %.2f%n", c.area(), c.circumference());
+        for (Circle circle : circles) {
+            System.out.printf(Locale.US, "%.2f %.2f%n", circle.area(), circle.circumference());
         }
+
+        scanner.close();
     }
 }
